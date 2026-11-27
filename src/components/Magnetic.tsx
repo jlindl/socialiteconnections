@@ -35,7 +35,7 @@ export default function Magnetic({ href, children, variant = "ember", className 
   }, []);
 
   const styles = {
-    ember: "bg-ember text-white hover:bg-ember-deep shadow-[0_18px_50px_-12px_rgba(229,83,58,.65)]",
+    ember: "bg-ember-deep text-white hover:bg-[#ad341f] shadow-[0_18px_50px_-12px_rgba(229,83,58,.65)]",
     cream: "bg-cream text-ink hover:bg-white",
     ghost: "border border-cream/30 text-cream hover:border-cream hover:bg-cream/5",
   }[variant];

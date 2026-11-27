@@ -18,7 +18,14 @@ export const viewport: Viewport = { themeColor: "#0c0c0d", width: "device-width"
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en-GB">
+    <html lang="en-GB" suppressHydrationWarning>
+      <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `if(!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('motion')`,
+          }}
+        />
+      </head>
       <body className="grain">
         <SmoothScroll>{children}</SmoothScroll>
       </body>

@@ -3,6 +3,7 @@
 import { useLayoutEffect, useRef, useState, useEffect } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import Image from "next/image";
 import Magnetic from "./Magnetic";
 import { Wordmark } from "./Nav";
 import { BOOK_URL, EMAIL, FACEBOOK, INSTAGRAM, LINKTREE, events, gallery, reviews, rooms, ticker, venues } from "@/lib/content";
@@ -11,19 +12,19 @@ gsap.registerPlugin(ScrollTrigger);
 
 const reduced = () => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-/* shared: reveal anything with .rv as it enters */
+/* shared: CSS reveal driven by one IntersectionObserver per section (no layout reads, no ScrollTriggers) */
 function useReveal(root: React.RefObject<HTMLElement | null>) {
-  useLayoutEffect(() => {
-    if (reduced()) return;
-    const ctx = gsap.context(() => {
-      gsap.utils.toArray<HTMLElement>(".rv").forEach((el) => {
-        gsap.from(el, { y: 50, opacity: 0, duration: 1.3, ease: "expo.out", scrollTrigger: { trigger: el, start: "top 88%" } });
-      });
-      gsap.utils.toArray<HTMLElement>(".rv-line > span").forEach((el) => {
-        gsap.from(el, { yPercent: 110, duration: 1.3, ease: "expo.out", scrollTrigger: { trigger: el, start: "top 90%" } });
-      });
-    }, root);
-    return () => ctx.revert();
+  useEffect(() => {
+    const el = root.current;
+    if (!el) return;
+    const targets = el.querySelectorAll(".rv, .rv-line");
+    if (!("IntersectionObserver" in window)) { targets.forEach((t) => t.classList.add("in")); return; }
+    const io = new IntersectionObserver(
+      (entries) => entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }),
+      { rootMargin: "0px 0px -10% 0px" }
+    );
+    targets.forEach((t) => io.observe(t));
+    return () => io.disconnect();
   }, [root]);
 }
 
@@ -130,10 +131,10 @@ export function Idea() {
     const ctx = gsap.context(() => {
       gsap.fromTo(
         ".idea-w",
-        { opacity: 0.14 },
+        { opacity: 0.22 },
         { opacity: 1, stagger: 0.05, ease: "none", scrollTrigger: { trigger: ".idea-text", start: "top 75%", end: "bottom 45%", scrub: true } }
       );
-      gsap.fromTo(".idea-img", { yPercent: -12 }, { yPercent: 12, ease: "none", scrollTrigger: { trigger: ".idea-frame", start: "top bottom", end: "bottom top", scrub: true } });
+      gsap.fromTo(".idea-img", { yPercent: -8 }, { yPercent: 8, ease: "none", scrollTrigger: { trigger: ".idea-frame", start: "top bottom", end: "bottom top", scrub: true } });
       gsap.fromTo(".idea-frame", { clipPath: "inset(12% 8% 12% 8% round 24px)" }, { clipPath: "inset(0% 0% 0% 0% round 24px)", ease: "none", scrollTrigger: { trigger: ".idea-frame", start: "top 90%", end: "top 30%", scrub: true } });
     }, root);
     return () => ctx.revert();
@@ -176,7 +177,9 @@ export function Idea() {
         </div>
 
         <div className="idea-frame relative mt-20 aspect-[4/5] overflow-hidden rounded-3xl md:mt-28 md:aspect-[16/8]">
-          <img src="/images/real-teal.webp" alt="Guests together at a Socialite Connections evening" className="idea-img absolute inset-0 h-[124%] w-full -translate-y-[12%] object-cover object-[50%_30%]" />
+          <div className="idea-img absolute inset-x-0 -top-[12%] h-[124%]">
+            <Image src="/images/real-teal.webp" alt="Guests together at a Socialite Connections evening" fill sizes="(min-width: 1500px) 1420px, 100vw" quality={75} className="object-cover object-[50%_30%]" />
+          </div>
           <div className="absolute inset-0 bg-gradient-to-t from-ink/60 via-transparent to-transparent" />
           <p className="absolute bottom-6 left-6 text-xs font-semibold tracking-[0.25em] text-cream/85 md:bottom-10 md:left-10">
             A REAL SOCIALITE CONNECTIONS EVENING
@@ -192,7 +195,9 @@ export function Rooms() {
   const root = useRef<HTMLElement>(null);
   const float = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState<number | null>(null);
+  const [hover, setHover] = useState(false);
   useReveal(root);
+  useEffect(() => setHover(window.matchMedia("(hover: hover) and (min-width: 768px)").matches), []);
 
   useEffect(() => {
     const el = float.current;
@@ -212,14 +217,14 @@ export function Rooms() {
         style={{ opacity: active === null ? 0 : 1, transition: "opacity .45s" }}
       >
         <div className="-translate-x-1/2 -translate-y-1/2">
-          {rooms.map((r, i) => (
-            <img
+          {hover && rooms.map((r, i) => (
+            <div
               key={i}
-              src={r.img}
-              alt=""
-              className="absolute left-0 top-0 h-[17rem] w-[13rem] -translate-x-1/2 -translate-y-1/2 rounded-2xl object-cover shadow-2xl transition-[opacity,transform] duration-500"
+              className="absolute left-0 top-0 h-[17rem] w-[13rem] overflow-hidden rounded-2xl shadow-2xl transition-[opacity,transform] duration-500"
               style={{ opacity: active === i ? 1 : 0, transform: `translate(-50%,-50%) rotate(${i % 2 ? 4 : -4}deg) scale(${active === i ? 1 : 0.9})` }}
-            />
+            >
+              <Image src={r.img} alt="" fill sizes="256px" quality={70} className="object-cover" />
+            </div>
           ))}
         </div>
       </div>
@@ -291,7 +296,7 @@ export function Venues() {
             rel="noopener noreferrer"
             className="group relative flex h-[22rem] flex-col justify-between overflow-hidden rounded-3xl border border-cream/12 p-7 md:h-[30rem] md:w-[26rem] md:p-9"
           >
-            <img src={v.img} alt={`Inside ${v.name}`} loading="lazy" style={{ objectPosition: (v as { pos?: string }).pos ?? "50% 50%" }} className="absolute inset-0 h-full w-full object-cover transition-transform duration-[1.6s] ease-[var(--ease-luxe)] group-hover:scale-[1.07]" />
+            <Image src={v.img} alt={`Inside ${v.name}`} fill sizes="(min-width: 768px) 416px, 100vw" quality={70} style={{ objectPosition: (v as { pos?: string }).pos ?? "50% 50%" }} className="object-cover transition-transform duration-[1.6s] ease-[var(--ease-luxe)] group-hover:scale-[1.07]" />
             <span className="absolute inset-0 bg-gradient-to-t from-ink via-ink/45 to-ink/20 transition-opacity duration-700 group-hover:opacity-80" />
             <span className="relative flex items-start justify-between">
               <span className="rounded-full border border-cream/30 bg-ink/40 px-3 py-1.5 text-[0.65rem] font-semibold tracking-[0.28em] backdrop-blur-md">{v.area.toUpperCase()}</span>
@@ -410,7 +415,7 @@ export function Gallery() {
       <div className="grid grid-cols-1 gap-4 md:grid-cols-12 md:gap-6">
         {gallery.map((g, k) => (
           <button key={g.src + k} onClick={() => setOpen(k)} className={`g-item group relative overflow-hidden rounded-2xl ${spans[k]}`} aria-label={`Open photo: ${g.alt}`}>
-            <img src={g.src} alt={g.alt} loading="lazy" className="absolute inset-0 h-full w-full object-cover transition-transform duration-[1.4s] ease-[var(--ease-luxe)] group-hover:scale-[1.06]" />
+            <Image src={g.src} alt={g.alt} fill sizes="(min-width: 768px) 58vw, 100vw" quality={70} className="object-cover transition-transform duration-[1.4s] ease-[var(--ease-luxe)] group-hover:scale-[1.06]" />
             <span className="absolute inset-0 bg-ink/20 transition-colors duration-700 group-hover:bg-transparent" />
             <span className="absolute bottom-4 right-4 flex h-11 w-11 scale-75 items-center justify-center rounded-full bg-cream text-ink opacity-0 transition-all duration-500 group-hover:scale-100 group-hover:opacity-100">
               <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" /></svg>
@@ -424,7 +429,9 @@ export function Gallery() {
 
       {open !== null && (
         <div className="fixed inset-0 z-[70] flex items-center justify-center bg-ink/95 p-4 backdrop-blur-md" onClick={() => setOpen(null)} role="dialog" aria-modal="true">
-          <img src={gallery[open].src} alt={gallery[open].alt} className="max-h-[82vh] max-w-full rounded-xl object-contain" style={{ animation: "fadeUp .6s var(--ease-luxe) both" }} />
+          <div className="relative h-[82vh] w-full max-w-6xl" style={{ animation: "fadeUp .6s var(--ease-luxe) both" }}>
+            <Image src={gallery[open].src} alt={gallery[open].alt} fill sizes="100vw" quality={75} className="rounded-xl object-contain" />
+          </div>
           <button className="absolute right-5 top-5 rounded-full border border-cream/30 px-4 py-2 text-sm" onClick={() => setOpen(null)}>Close</button>
           <button
             className="absolute left-4 top-1/2 h-12 w-12 -translate-y-1/2 rounded-full border border-cream/30 text-xl"
@@ -456,7 +463,9 @@ export function Finale() {
   }, []);
   return (
     <section ref={root} className="relative flex min-h-[100svh] items-center overflow-hidden">
-      <img src="/images/real-women.webp" alt="" className="fin-img absolute inset-0 h-full w-full object-cover object-[50%_40%]" />
+      <div className="fin-img absolute inset-0">
+        <Image src="/images/real-women.webp" alt="" fill sizes="100vw" quality={70} className="object-cover object-[50%_40%]" />
+      </div>
       <div className="absolute inset-0 bg-ink/75" />
       <div className="absolute inset-0 bg-[radial-gradient(60%_60%_at_50%_100%,rgba(229,83,58,.35),transparent)]" />
       <div className="relative mx-auto w-full max-w-[1500px] px-5 py-28 text-center md:px-10">
@@ -529,7 +538,7 @@ export function StickyCTA() {
   }, []);
   return (
     <div className={`fixed inset-x-4 bottom-4 z-50 transition-all duration-700 ease-[var(--ease-luxe)] md:hidden ${show ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-24 opacity-0"}`}>
-      <a href={BOOK_URL} target="_blank" rel="noopener noreferrer" className="flex items-center justify-between rounded-full bg-ember py-3 pl-6 pr-3 font-semibold text-white shadow-[0_20px_50px_-10px_rgba(229,83,58,.7)]">
+      <a href={BOOK_URL} target="_blank" rel="noopener noreferrer" className="flex items-center justify-between rounded-full bg-ember-deep py-3 pl-6 pr-3 font-semibold text-white shadow-[0_20px_50px_-10px_rgba(229,83,58,.7)]">
         Book tickets for an event
         <span className="flex h-10 w-10 items-center justify-center rounded-full bg-white text-ember">
           <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg>

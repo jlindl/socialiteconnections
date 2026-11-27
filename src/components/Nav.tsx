@@ -32,7 +32,7 @@ export default function Nav() {
       }`}
     >
       <nav className="mx-auto flex max-w-[1500px] items-center justify-between px-5 md:px-10">
-        <a href="/" aria-label="Socialite Connections home">
+        <a href="/">
           <Wordmark small />
         </a>
         <div className="hidden items-center gap-9 text-sm text-cream/80 md:flex">
@@ -45,7 +45,7 @@ export default function Nav() {
           href={BOOK_URL}
           target="_blank"
           rel="noopener noreferrer"
-          className="rounded-full bg-ember px-5 py-2.5 text-sm font-semibold text-white transition-colors duration-500 hover:bg-ember-deep"
+          className="rounded-full bg-ember-deep px-5 py-2.5 text-sm font-semibold text-white transition-colors duration-500 hover:bg-[#ad341f]"
         >
           Book tickets
         </a>

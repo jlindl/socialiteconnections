@@ -2,12 +2,11 @@
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { gsap } from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
+import Image from "next/image";
 import Magnetic from "./Magnetic";
 import { allPhotos } from "@/lib/photos";
 import { BOOK_URL, INSTAGRAM } from "@/lib/content";
 
-gsap.registerPlugin(ScrollTrigger);
 
 const albums = ["All", "Networking", "Halloween party"] as const;
 type Album = (typeof albums)[number];
@@ -30,18 +29,15 @@ export default function GalleryPage() {
     return () => ctx.revert();
   }, []);
 
-  useLayoutEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const ctx = gsap.context(() => {
-      const items = gsap.utils.toArray<HTMLElement>(".gp-item");
-      gsap.set(items, { opacity: 0, y: 70 });
-      ScrollTrigger.batch(items, {
-        start: "top 92%",
-        onEnter: (b) => gsap.to(b, { opacity: 1, y: 0, duration: 1.2, ease: "expo.out", stagger: 0.07, overwrite: true }),
-      });
-      ScrollTrigger.refresh();
-    }, root);
-    return () => ctx.revert();
+  useEffect(() => {
+    const items = root.current?.querySelectorAll(".gp-item");
+    if (!items) return;
+    const io = new IntersectionObserver(
+      (entries) => entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }),
+      { rootMargin: "0px 0px -6% 0px" }
+    );
+    items.forEach((t) => io.observe(t));
+    return () => io.disconnect();
   }, [photos]);
 
   useEffect(() => {
@@ -96,15 +92,17 @@ export default function GalleryPage() {
             <button
               key={p.src}
               onClick={() => setOpen(i)}
-              className="gp-item group relative mb-4 block w-full overflow-hidden rounded-2xl md:mb-6"
+              className="gp-item rv group relative mb-4 block w-full overflow-hidden rounded-2xl md:mb-6"
               aria-label={`Open photo ${i + 1}: ${p.alt}`}
             >
-              <img
+              <Image
                 src={p.src}
                 alt={p.alt}
                 width={p.w}
                 height={p.h}
-                loading={i < 6 ? "eager" : "lazy"}
+                priority={i < 3}
+                quality={70}
+                sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
                 className="block h-auto w-full transition-transform duration-[1.4s] ease-[var(--ease-luxe)] group-hover:scale-[1.05]"
               />
               <span className="absolute inset-0 bg-ink/15 transition-colors duration-700 group-hover:bg-transparent" />
@@ -138,14 +136,9 @@ export default function GalleryPage() {
             if (Math.abs(dx) > 50) setOpen((v) => (dx < 0 ? (v! + 1) % photos.length : (v! - 1 + photos.length) % photos.length));
           }}
         >
-          <img
-            key={photos[open].src}
-            src={photos[open].src}
-            alt={photos[open].alt}
-            onClick={(e) => e.stopPropagation()}
-            className="max-h-[84vh] max-w-full rounded-xl object-contain"
-            style={{ animation: "gpIn .6s var(--ease-luxe) both" }}
-          />
+          <div key={photos[open].src} className="relative h-[84vh] w-full max-w-6xl" onClick={(e) => e.stopPropagation()} style={{ animation: "gpIn .6s var(--ease-luxe) both" }}>
+            <Image src={photos[open].src} alt={photos[open].alt} fill sizes="100vw" quality={75} className="rounded-xl object-contain" />
+          </div>
           <button className="absolute right-5 top-5 rounded-full border border-cream/30 px-4 py-2 text-sm hover:bg-cream hover:text-ink" onClick={() => setOpen(null)}>Close</button>
           <button
             className="absolute left-3 top-1/2 hidden h-12 w-12 -translate-y-1/2 rounded-full border border-cream/30 text-xl hover:bg-cream hover:text-ink md:block"

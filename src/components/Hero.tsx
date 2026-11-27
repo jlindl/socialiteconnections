@@ -3,6 +3,7 @@
 import { useLayoutEffect, useRef } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import Image from "next/image";
 import Magnetic from "./Magnetic";
 import { BOOK_URL } from "@/lib/content";
 
@@ -17,17 +18,16 @@ export default function Hero() {
       // intro
       const intro = gsap.timeline({ defaults: { ease: "expo.out" } });
       intro
-        .from(".h-door img", { scale: 1.18, duration: 2.4, ease: "expo.out" })
-        .from(".h-door", { opacity: 0, duration: 1.4, ease: "power2.out" }, 0)
+        .from(".h-door", { scale: 1.14, duration: 2.4, ease: "expo.out" })
         .from(".h-line > span", { yPercent: 110, duration: 1.4, stagger: 0.1 }, 0.35)
         .from(".h-fade", { opacity: 0, y: 24, duration: 1.2, stagger: 0.08 }, "-=1.0");
 
       if (reduce) return;
       const tl = gsap.timeline({
-        scrollTrigger: { trigger: root.current, start: "top top", end: "+=120%", scrub: 1, pin: true, anticipatePin: 1 },
+        scrollTrigger: { trigger: root.current, start: "top top", end: "+=120%", scrub: 1, pin: true },
       });
-      tl.to(".h-door img", { scale: 1.12, yPercent: 6, ease: "none" }, 0)
-        .to(".h-copy", { yPercent: -16, opacity: 0, ease: "power1.in", duration: 0.4 }, 0)
+      tl.fromTo(".h-move", { scale: 1, yPercent: 0 }, { scale: 1.12, yPercent: 6, ease: "none", immediateRender: false }, 0)
+        .fromTo(".h-copy", { yPercent: 0, opacity: 1 }, { yPercent: -16, opacity: 0, ease: "power1.in", duration: 0.4, immediateRender: false }, 0)
         .fromTo(".h-shade", { opacity: 0 }, { opacity: 1, ease: "none" }, 0.1)
         .fromTo(".h-after > *", { opacity: 0, y: 60 }, { opacity: 1, y: 0, stagger: 0.08, ease: "power2.out" }, 0.4);
     }, root);
@@ -37,8 +37,10 @@ export default function Hero() {
   return (
     <section id="top" ref={root} className="relative h-[100svh] min-h-[640px] overflow-hidden">
       {/* full-bleed room, settles in on load and drifts as you scroll */}
-      <div className="h-door absolute inset-0 overflow-hidden">
-        <img src="/images/gallery/net-01.webp" alt="A packed Socialite Connections networking evening in London" className="h-full w-full object-cover object-[50%_40%]" />
+      <div className="h-door absolute inset-0 overflow-hidden will-change-transform">
+        <div className="h-move absolute inset-0 will-change-transform">
+          <Image src="/images/gallery/net-01.webp" alt="A packed Socialite Connections networking evening in London" fill priority sizes="100vw" quality={70} className="object-cover object-[50%_40%]" />
+        </div>
         <div className="absolute inset-0 bg-gradient-to-b from-ink/70 via-ink/35 to-ink" />
         <div className="absolute inset-0 bg-gradient-to-r from-ink/80 via-ink/30 to-transparent" />
       </div>
