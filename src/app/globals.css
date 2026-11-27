@@ -63,6 +63,9 @@ body {
 }
 
 .marquee { animation: marquee 38s linear infinite; }
+.marquee-slow { animation: marquee 140s linear infinite; }
+.marquee-rev { animation: marquee 160s linear infinite reverse; }
+.marquee-slow:hover, .marquee-rev:hover { animation-play-state: paused; }
 @keyframes marquee { to { transform: translateX(-50%); } }
 
 .line-mask { display: block; overflow: hidden; padding-bottom: 0.04em; }
@@ -85,6 +88,6 @@ html.motion .rv-line.in > span { transform: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .marquee, .grain::before { animation: none; }
+  .marquee, .marquee-slow, .marquee-rev, .grain::before { animation: none; }
   *, *::before, *::after { transition-duration: 0.01ms !important; }
 }

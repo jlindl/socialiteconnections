@@ -40,6 +40,7 @@ export default function Nav() {
           <a className="link-underline hover:text-cream" href="/#idea">The idea</a>
           <a className="link-underline hover:text-cream" href="/#rooms">Rooms</a>
           <a className="link-underline hover:text-cream" href="/gallery">Gallery</a>
+          <a className="link-underline hover:text-cream" href="/reviews">Reviews</a>
         </div>
         <a
           href={BOOK_URL}

@@ -6,7 +6,8 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Image from "next/image";
 import Magnetic from "./Magnetic";
 import { Wordmark } from "./Nav";
-import { BOOK_URL, EMAIL, FACEBOOK, INSTAGRAM, LINKTREE, events, gallery, reviews, rooms, ticker, venues } from "@/lib/content";
+import { BOOK_URL, EMAIL, FACEBOOK, INSTAGRAM, LINKTREE, events, gallery, rooms, ticker, venues } from "@/lib/content";
+import { GOOGLE_COUNT, GOOGLE_RATING, featured, homeReviews } from "@/lib/reviewsHome";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -193,42 +194,10 @@ export function Idea() {
 /* ---------------- Rooms (cursor image reveal) ---------------- */
 export function Rooms() {
   const root = useRef<HTMLElement>(null);
-  const float = useRef<HTMLDivElement>(null);
-  const [active, setActive] = useState<number | null>(null);
-  const [hover, setHover] = useState(false);
   useReveal(root);
-  useEffect(() => setHover(window.matchMedia("(hover: hover) and (min-width: 768px)").matches), []);
-
-  useEffect(() => {
-    const el = float.current;
-    if (!el || window.matchMedia("(hover: none)").matches) return;
-    const x = gsap.quickTo(el, "x", { duration: 0.7, ease: "power3.out" });
-    const y = gsap.quickTo(el, "y", { duration: 0.7, ease: "power3.out" });
-    const move = (e: MouseEvent) => { x(e.clientX); y(e.clientY); };
-    window.addEventListener("mousemove", move);
-    return () => window.removeEventListener("mousemove", move);
-  }, []);
 
   return (
     <section id="rooms" ref={root} className="relative mx-auto max-w-[1500px] px-5 py-28 md:px-10 md:py-40">
-      <div
-        ref={float}
-        className="pointer-events-none fixed left-0 top-0 z-40 hidden md:block"
-        style={{ opacity: active === null ? 0 : 1, transition: "opacity .45s" }}
-      >
-        <div className="-translate-x-1/2 -translate-y-1/2">
-          {hover && rooms.map((r, i) => (
-            <div
-              key={i}
-              className="absolute left-0 top-0 h-[17rem] w-[13rem] overflow-hidden rounded-2xl shadow-2xl transition-[opacity,transform] duration-500"
-              style={{ opacity: active === i ? 1 : 0, transform: `translate(-50%,-50%) rotate(${i % 2 ? 4 : -4}deg) scale(${active === i ? 1 : 0.9})` }}
-            >
-              <Image src={r.img} alt="" fill sizes="256px" quality={70} className="object-cover" />
-            </div>
-          ))}
-        </div>
-      </div>
-
       <div className="mb-14 flex flex-col justify-between gap-6 md:mb-20 md:flex-row md:items-end">
         <div>
           <p className="eyebrow rv mb-5">Curated by industry</p>
@@ -237,21 +206,17 @@ export function Rooms() {
         <p className="rv max-w-sm text-cream/70">Twenty plus industries, from BioTech to fashion to finance. Find your people.</p>
       </div>
 
-      <ul className="grid border-t border-cream/12 md:grid-cols-2 md:gap-x-16" onMouseLeave={() => setActive(null)}>
+      <ul className="grid border-t border-cream/12 md:grid-cols-2 md:gap-x-16">
         {rooms.map((r, i) => (
           <li key={r.name} className="rv">
             <a
               href={BOOK_URL}
               target="_blank"
               rel="noopener noreferrer"
-              onMouseEnter={() => setActive(i)}
-              className="group flex items-baseline gap-5 border-b border-cream/12 py-5 md:py-7"
+              className="flex items-baseline gap-5 border-b border-cream/12 py-5 outline-none hover:text-ember focus-visible:text-ember md:py-7"
             >
               <span className="w-8 text-xs font-semibold tracking-widest text-ember">{String(i + 1).padStart(2, "0")}</span>
-              <span className="font-serif text-2xl transition-[transform,color] duration-700 ease-[var(--ease-luxe)] group-hover:translate-x-3 group-hover:text-ember md:text-4xl">
-                {r.name}
-              </span>
-              <span className="ml-auto text-sm text-cream/40 opacity-0 transition-opacity duration-500 group-hover:opacity-100">Find events</span>
+              <span className="font-serif text-2xl md:text-4xl">{r.name}</span>
             </a>
           </li>
         ))}
@@ -321,54 +286,71 @@ export function Venues() {
 }
 
 /* ---------------- Reviews ---------------- */
+function ReviewCard({ name, text, stars, role }: { name: string; text: string; stars?: number; role?: string }) {
+  return (
+    <figure className="flex w-[19rem] shrink-0 flex-col justify-between gap-6 rounded-3xl border border-cream/10 bg-ink-2 p-7 md:w-[24rem]">
+      <div>
+        <p className="text-sm tracking-[0.2em] text-ember">{"★".repeat(stars ?? 5)}</p>
+        <blockquote className="mt-4 font-serif text-lg leading-snug text-cream/90 md:text-xl">{text}</blockquote>
+      </div>
+      <figcaption className="text-sm">
+        <span className="block font-semibold">{name}</span>
+        <span className="text-cream/50">{role ?? "Google review"}</span>
+      </figcaption>
+    </figure>
+  );
+}
+
 export function Reviews() {
   const root = useRef<HTMLElement>(null);
-  const [i, setI] = useState(0);
   useReveal(root);
-  useEffect(() => {
-    const t = setInterval(() => setI((v) => (v + 1) % reviews.length), 7000);
-    return () => clearInterval(t);
-  }, [i]);
-  const r = reviews[i];
+  const rowA = homeReviews.slice(0, 10);
+  const rowB = homeReviews.slice(10, 20);
+  const f = featured;
+
   return (
-    <section ref={root} className="relative mx-auto max-w-[1500px] px-5 py-28 md:px-10 md:py-40">
-      <div className="mb-14 flex flex-col justify-between gap-6 md:flex-row md:items-end">
-        <div>
-          <p className="eyebrow rv mb-5">Google reviews</p>
-          <Heading script="says">What the room</Heading>
+    <section ref={root} className="relative overflow-hidden py-28 md:py-40">
+      <div className="mx-auto max-w-[1500px] px-5 md:px-10">
+        <div className="mb-14 grid gap-10 md:mb-20 md:grid-cols-12 md:items-end">
+          <div className="md:col-span-7">
+            <p className="eyebrow rv mb-5">Google reviews</p>
+            <Heading script="says">What the room</Heading>
+          </div>
+          <div className="rv flex items-end gap-5 md:col-span-5 md:justify-end">
+            <span className="font-display text-[5.5rem] leading-[0.8] md:text-[7rem]">{GOOGLE_RATING}</span>
+            <span className="pb-1 text-sm text-cream/65">
+              <span className="block text-lg tracking-[0.2em] text-ember">★★★★★</span>
+              from {GOOGLE_COUNT} Google reviews
+            </span>
+          </div>
         </div>
-        <div className="rv flex items-center gap-4">
-          <span className="font-display text-6xl">4.9</span>
-          <span className="text-sm text-cream/60">
-            <span className="block tracking-[0.2em] text-ember">★★★★★</span>
-            343 Google reviews
-          </span>
-        </div>
+
+        <figure className="rv mb-16 grid gap-5 border-y border-cream/10 py-12 md:grid-cols-12 md:py-16">
+          <span className="font-serif text-[4.5rem] leading-[0.6] text-ember md:col-span-1 md:text-[7rem]">&ldquo;</span>
+          <blockquote className="font-serif text-[clamp(1.5rem,3vw,2.6rem)] leading-[1.22] md:col-span-8">{f.text}</blockquote>
+          <figcaption className="self-end text-sm md:col-span-3 md:text-right">
+            <span className="block font-semibold">{f.name}</span>
+            <span className="text-cream/55">{f.role}</span>
+          </figcaption>
+        </figure>
       </div>
 
-      <figure className="rv relative min-h-[22rem] rounded-[2rem] border border-cream/10 bg-ink-2 p-8 md:min-h-[24rem] md:p-16">
-        <span className="pointer-events-none absolute right-8 top-2 font-serif text-[10rem] leading-none text-ember/25 md:right-14 md:text-[16rem]">&rdquo;</span>
-        <blockquote key={i} className="relative max-w-4xl font-serif text-[clamp(1.5rem,3vw,2.75rem)] leading-[1.22]" style={{ animation: "fadeUp .9s var(--ease-luxe) both" }}>
-          {r.quote}
-        </blockquote>
-        <figcaption className="relative mt-10 flex flex-wrap items-center justify-between gap-6">
-          <span>
-            <span className="block font-semibold">{r.name}</span>
-            <span className="text-sm text-cream/55">Google review</span>
-          </span>
-          <span className="flex items-center gap-3">
-            {reviews.map((_, k) => (
-              <button
-                key={k}
-                aria-label={`Show review ${k + 1}`}
-                onClick={() => setI(k)}
-                className={`h-2.5 rounded-full transition-all duration-500 ${k === i ? "w-10 bg-ember" : "w-2.5 bg-cream/25 hover:bg-cream/60"}`}
-              />
-            ))}
-          </span>
-        </figcaption>
-      </figure>
-      <style>{`@keyframes fadeUp{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}`}</style>
+      <div className="space-y-5 [mask-image:linear-gradient(to_right,transparent,#000_8%,#000_92%,transparent)]">
+        {[rowA, rowB].map((row, k) => (
+          <div key={k} className="flex overflow-hidden">
+            <div className={`flex w-max gap-5 pr-5 ${k ? "marquee-rev" : "marquee-slow"}`}>
+              {[...row, ...row].map((r, i) => (
+                <ReviewCard key={i} name={r.name} text={r.text} stars={r.stars} />
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <div className="rv mt-14 flex flex-wrap justify-center gap-3 px-5">
+        <Magnetic href="/reviews" variant="cream">Read all the reviews</Magnetic>
+        <Magnetic href={BOOK_URL} external>Book tickets</Magnetic>
+      </div>
     </section>
   );
 }
@@ -502,6 +484,7 @@ export function Footer() {
             <li><a className="link-underline" href="/#rooms">Rooms</a></li>
             <li><a className="link-underline" href="/#venues">Venues</a></li>
             <li><a className="link-underline" href="/gallery">Gallery</a></li>
+            <li><a className="link-underline" href="/reviews">Reviews</a></li>
           </ul>
         </div>
         <div className="md:col-span-2">

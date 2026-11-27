@@ -75,26 +75,6 @@ export const venues = [
   { name: "The Drift", area: "Heron Tower", img: "/images/venues/drift.webp" },
 ];
 
-export const reviews = [
-  {
-    quote:
-      "What an incredible networking hub! Socialite Connections hosted an evening where every woman felt seen, celebrated and cheered for who they are and what they do. One of the best networking events I've ever attended.",
-    name: "Sharon McClatchey",
-  },
-  {
-    quote: "Great event! Met some lovely people and connected with more West End show lovers. We are already planning to go out together.",
-    name: "Marcia Gattoni",
-  },
-  {
-    quote: "Amazing event with some great conversations! Lynn was a great host. I'll be at another gig for sure.",
-    name: "Nick Carberry",
-  },
-  {
-    quote: "Great event. Super friendly host and some great connections.",
-    name: "Areesha Mansoor",
-  },
-];
-
 export const gallery = [
   { src: "/images/gallery/net-01.webp", alt: "A packed Socialite Connections networking evening" },
   { src: "/images/real-women.webp", alt: "A full room at a Socialite Connections networking event" },
