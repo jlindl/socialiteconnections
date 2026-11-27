@@ -289,22 +289,24 @@ export function Venues() {
             href={`https://www.google.com/maps/search/${encodeURIComponent(v.name + " London")}`}
             target="_blank"
             rel="noopener noreferrer"
-            className="group relative flex h-56 flex-col justify-between overflow-hidden rounded-3xl border border-cream/12 bg-ink p-7 transition-colors duration-700 hover:border-ember/60 md:h-[26rem] md:w-[30rem] md:p-10"
+            className="group relative flex h-[22rem] flex-col justify-between overflow-hidden rounded-3xl border border-cream/12 p-7 md:h-[30rem] md:w-[26rem] md:p-9"
           >
-            <span className="pointer-events-none absolute -right-10 -top-16 font-display text-[14rem] leading-none text-cream/[0.04] transition-colors duration-700 group-hover:text-ember/15 md:text-[20rem]">
-              {String(i + 1).padStart(2, "0")}
+            <img src={v.img} alt={`Inside ${v.name}`} loading="lazy" style={{ objectPosition: (v as { pos?: string }).pos ?? "50% 50%" }} className="absolute inset-0 h-full w-full object-cover transition-transform duration-[1.6s] ease-[var(--ease-luxe)] group-hover:scale-[1.07]" />
+            <span className="absolute inset-0 bg-gradient-to-t from-ink via-ink/45 to-ink/20 transition-opacity duration-700 group-hover:opacity-80" />
+            <span className="relative flex items-start justify-between">
+              <span className="rounded-full border border-cream/30 bg-ink/40 px-3 py-1.5 text-[0.65rem] font-semibold tracking-[0.28em] backdrop-blur-md">{v.area.toUpperCase()}</span>
+              <span className="font-display text-4xl text-cream/70">{String(i + 1).padStart(2, "0")}</span>
             </span>
-            <span className="eyebrow">{v.area}</span>
-            <span>
-              <span className="block font-serif text-3xl leading-tight md:text-5xl">{v.name}</span>
-              <span className="mt-4 inline-flex items-center gap-2 text-sm text-cream/60 group-hover:text-ember">
+            <span className="relative">
+              <span className="block font-serif text-3xl leading-tight md:text-[2.6rem]">{v.name}</span>
+              <span className="mt-4 inline-flex items-center gap-2 text-sm text-cream/75 transition-colors group-hover:text-ember">
                 View on map
                 <svg className="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2"><path d="M7 17 17 7M8 7h9v9" /></svg>
               </span>
             </span>
           </a>
         ))}
-        <div className="flex h-56 flex-col items-start justify-center gap-6 rounded-3xl bg-ember p-7 text-white md:h-[26rem] md:w-[26rem] md:p-10">
+        <div className="flex h-64 flex-col items-start justify-center gap-6 rounded-3xl bg-ember p-7 text-white md:h-[30rem] md:w-[24rem] md:p-10">
           <p className="font-serif text-3xl leading-tight md:text-4xl">The venue changes. The quality of the room doesn&apos;t.</p>
           <Magnetic href={BOOK_URL} external variant="cream">Find your next event</Magnetic>
         </div>
@@ -401,8 +403,8 @@ export function Gallery() {
           <p className="eyebrow rv mb-5">Gallery</p>
           <Heading script="room">In the</Heading>
         </div>
-        <a href={INSTAGRAM} target="_blank" rel="noopener noreferrer" className="rv link-underline text-cream/75 hover:text-cream">
-          More on Instagram @socialite_connections
+        <a href="/gallery" className="rv link-underline text-cream/75 hover:text-cream">
+          View the full gallery
         </a>
       </div>
       <div className="grid grid-cols-1 gap-4 md:grid-cols-12 md:gap-6">
@@ -415,6 +417,9 @@ export function Gallery() {
             </span>
           </button>
         ))}
+      </div>
+      <div className="rv mt-14 flex justify-center">
+        <Magnetic href="/gallery" variant="cream">See the full gallery</Magnetic>
       </div>
 
       {open !== null && (
@@ -484,10 +489,10 @@ export function Footer() {
         <div className="md:col-span-2">
           <p className="eyebrow mb-4">Explore</p>
           <ul className="space-y-2 text-sm text-cream/80">
-            <li><a className="link-underline" href="#events">What&apos;s on</a></li>
-            <li><a className="link-underline" href="#rooms">Rooms</a></li>
-            <li><a className="link-underline" href="#venues">Venues</a></li>
-            <li><a className="link-underline" href="#gallery">Gallery</a></li>
+            <li><a className="link-underline" href="/#events">What&apos;s on</a></li>
+            <li><a className="link-underline" href="/#rooms">Rooms</a></li>
+            <li><a className="link-underline" href="/#venues">Venues</a></li>
+            <li><a className="link-underline" href="/gallery">Gallery</a></li>
           </ul>
         </div>
         <div className="md:col-span-2">

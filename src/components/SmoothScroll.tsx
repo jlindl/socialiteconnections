@@ -17,9 +17,10 @@ export default function SmoothScroll({ children }: { children: React.ReactNode }
     gsap.ticker.lagSmoothing(0);
 
     const onClick = (e: MouseEvent) => {
-      const a = (e.target as HTMLElement).closest('a[href^="#"]') as HTMLAnchorElement | null;
+      const a = (e.target as HTMLElement).closest('a[href^="#"], a[href^="/#"]') as HTMLAnchorElement | null;
       if (!a) return;
-      const id = a.getAttribute("href");
+      if (a.getAttribute("href")!.startsWith("/#") && window.location.pathname !== "/") return;
+      const id = a.getAttribute("href")!.replace(/^\//, "");
       if (!id || id === "#") return;
       const el = document.querySelector(id);
       if (!el) return;

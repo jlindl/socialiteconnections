@@ -32,14 +32,14 @@ export default function Nav() {
       }`}
     >
       <nav className="mx-auto flex max-w-[1500px] items-center justify-between px-5 md:px-10">
-        <a href="#top" aria-label="Socialite Connections home">
+        <a href="/" aria-label="Socialite Connections home">
           <Wordmark small />
         </a>
         <div className="hidden items-center gap-9 text-sm text-cream/80 md:flex">
-          <a className="link-underline hover:text-cream" href="#events">What&apos;s on</a>
-          <a className="link-underline hover:text-cream" href="#idea">The idea</a>
-          <a className="link-underline hover:text-cream" href="#rooms">Rooms</a>
-          <a className="link-underline hover:text-cream" href="#gallery">Gallery</a>
+          <a className="link-underline hover:text-cream" href="/#events">What&apos;s on</a>
+          <a className="link-underline hover:text-cream" href="/#idea">The idea</a>
+          <a className="link-underline hover:text-cream" href="/#rooms">Rooms</a>
+          <a className="link-underline hover:text-cream" href="/gallery">Gallery</a>
         </div>
         <a
           href={BOOK_URL}

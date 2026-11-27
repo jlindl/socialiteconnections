@@ -37,20 +37,20 @@ export const events: EventItem[] = [
 ];
 
 export const rooms = [
-  { name: "Technology & AI", img: "/images/room-2.webp" },
+  { name: "Technology & AI", img: "/images/gallery/net-02.webp" },
   { name: "Health & Wellness", img: "/images/real-women.webp" },
   { name: "LegalTech", img: "/images/room-3.webp" },
   { name: "Fashion", img: "/images/room-5.webp" },
   { name: "Film, TV & Media", img: "/images/real-teal.webp" },
-  { name: "Real Estate", img: "/images/room-4.webp" },
+  { name: "Real Estate", img: "/images/gallery/net-07.webp" },
   { name: "BioTech", img: "/images/room-3.webp" },
   { name: "Sustainability & GreenTech", img: "/images/room-2.webp" },
-  { name: "Finance & HNWI", img: "/images/hero.webp" },
-  { name: "Hospitality & Travel", img: "/images/room-4.webp" },
+  { name: "Finance & HNWI", img: "/images/gallery/net-05.webp" },
+  { name: "Hospitality & Travel", img: "/images/gallery/net-06.webp" },
   { name: "Neuroscience & Neurotech", img: "/images/idea-poster.webp" },
-  { name: "Startups & Investors", img: "/images/room-5.webp" },
+  { name: "Startups & Investors", img: "/images/gallery/net-03.webp" },
   { name: "Women in Business", img: "/images/real-women.webp" },
-  { name: "International Trade", img: "/images/hero.webp" },
+  { name: "International Trade", img: "/images/gallery/net-04.webp" },
 ];
 
 export const ticker = [
@@ -69,11 +69,10 @@ export const ticker = [
 ];
 
 export const venues = [
-  { name: "Sanctum Soho Hotel", area: "Soho" },
-  { name: "The Anthologist", area: "Gresham Street" },
-  { name: "The Refinery CityPoint", area: "Moorgate" },
-  { name: "The Drift", area: "Heron Tower" },
-  { name: "Mint Leaf Lounge", area: "Bank" },
+  { name: "Sanctum Soho Hotel", area: "Soho", img: "/images/venues/sanctum.webp", pos: "50% 20%" },
+  { name: "The Anthologist", area: "Gresham Street", img: "/images/venues/anthologist.webp" },
+  { name: "The Refinery CityPoint", area: "Moorgate", img: "/images/venues/refinery.webp" },
+  { name: "The Drift", area: "Heron Tower", img: "/images/venues/drift.webp" },
 ];
 
 export const reviews = [
@@ -97,10 +96,10 @@ export const reviews = [
 ];
 
 export const gallery = [
-  { src: "/images/real-teal.webp", alt: "Guests together at a Socialite Connections evening", w: 1150, h: 840 },
-  { src: "/images/real-women.webp", alt: "A full room at a Socialite Connections networking event", w: 830, h: 1114 },
-  { src: "/images/hero.webp", alt: "Guests networking at a London evening", w: 1202, h: 539 },
-  { src: "/images/room-4.webp", alt: "Guests in conversation at a Socialite Connections event", w: 1202, h: 711 },
-  { src: "/images/room-2.webp", alt: "Professionals connecting over the evening", w: 699, h: 389 },
-  { src: "/images/room-3.webp", alt: "Founders and professionals meeting", w: 1196, h: 589 },
+  { src: "/images/gallery/net-01.webp", alt: "A packed Socialite Connections networking evening" },
+  { src: "/images/real-women.webp", alt: "A full room at a Socialite Connections networking event" },
+  { src: "/images/gallery/halloween-04.webp", alt: "Guests at the Socialite Connections Halloween party" },
+  { src: "/images/gallery/net-02.webp", alt: "Guests networking at a London evening" },
+  { src: "/images/real-teal.webp", alt: "Guests together at a Socialite Connections evening" },
+  { src: "/images/gallery/net-03.webp", alt: "Guests in conversation at a Socialite Connections event" },
 ];
